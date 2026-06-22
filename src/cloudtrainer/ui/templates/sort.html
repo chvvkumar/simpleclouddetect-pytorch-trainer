@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <div class="stage-header">Step 2 of 4 . Sort images with a trained model</div>
+  <p class="lede">Pick a trained model and a folder of images. The model classifies each
+     image and copies it into a folder per class. Low-confidence images go to a
+     <code>_review</code> folder. Your source folder is not modified.</p>
+
+  <div class="field">
+    <span>Model (completed run)</span>
+    <select id="sort_run"><option value="">loading...</option></select>
+  </div>
+
+  <div class="field">
+    <span>Source folder (images to classify)</span>
+    <input id="sort_source" value="{{ default_source }}">
+  </div>
+  <div class="field">
+    <span>Output folder (sorted into class folders)</span>
+    <input id="sort_out" value="{{ default_out }}">
+  </div>
+  <div class="field">
+    <span>Confidence threshold</span>
+    <input id="sort_threshold" class="num" type="number" min="0" max="1" step="0.05" value="0.6">
+    <span class="muted" id="sort_threshold_hint">Below this goes to _review</span>
+  </div>
+  <div class="field">
+    <label>
+      <input id="sort_skip_review" type="checkbox" onchange="updateSortHint()">
+      Keep only high-confidence images (no _review folder)
+    </label>
+    <span class="muted">Images below the threshold are dropped, not copied. The source folder is left untouched.</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="startSort()">Sort images</button>
+    <button class="btn btn-secondary" onclick="loadSortRuns()">Refresh</button>
+    <button id="stop-sort" class="btn btn-danger stop-btn hidden" onclick="stopSort()">Stop</button>
+  </div>
+
+  <div id="sort-progress" class="result-box" aria-live="polite"></div>
+  <div id="sort-counts"></div>
+  <div id="sort-done" aria-live="polite"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>loadSortRuns();</script>{% endblock %}

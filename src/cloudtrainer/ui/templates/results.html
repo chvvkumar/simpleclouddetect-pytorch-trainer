@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <h2>Results: {{ run_id }}</h2>
+  <div id="summary"></div>
+
+  <h3>Try it</h3>
+  <p class="lede">Try the model on a single image - paste an image URL or upload a file.</p>
+
+  <div class="field">
+    <label for="try_url">Image URL</label>
+    <input id="try_url" type="text" placeholder="https://image-url.jpg">
+  </div>
+  <div class="field">
+    <label for="try_file">Upload image</label>
+    <input id="try_file" type="file" accept="image/*">
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="tryUrl('{{ run_id }}')">Predict URL</button>
+    <button class="btn btn-secondary" onclick="tryUpload('{{ run_id }}')">Predict upload</button>
+  </div>
+
+  <div id="try-result" class="result-box"></div>
+
+  <div class="actions">
+    <a class="btn btn-secondary" href="/api/runs/{{ run_id }}/model">Download model.zip</a>
+    <a class="btn btn-secondary" href="/sort">Sort images with this model</a>
+    <a class="btn btn-secondary" href="/train">Train another</a>
+    <a class="btn btn-secondary" href="/runs">All runs</a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>loadResults('{{ run_id }}');</script>{% endblock %}

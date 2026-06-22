@@ -1,0 +1,7 @@
+# Normalize line endings. Shell scripts MUST stay LF so they run inside the
+# Linux container regardless of the host platform or core.autocrlf setting.
+# A CRLF shebang makes the kernel look for the interpreter "bash\r" and the
+# container exits 127.
+* text=auto
+*.sh text eol=lf
+docker-entrypoint.sh text eol=lf

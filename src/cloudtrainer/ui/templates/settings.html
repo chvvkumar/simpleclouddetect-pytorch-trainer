@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <h2>Settings</h2>
+  <p class="lede">Choose a workspace root. Each pipeline stage uses a subfolder of the root
+     unless you set a per-path override below. Environment variables (used by the
+     Docker image) always take precedence over these settings.</p>
+
+  <div class="field">
+    <span>Workspace root</span>
+    <input id="workspace_root" type="text">
+  </div>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="pickWorkspace()">Browse...</button>
+  </div>
+
+  <h3>Path overrides</h3>
+  <p class="lede muted">Leave an override blank to use
+     <code>&lt;workspace root&gt;/&lt;subfolder&gt;</code>.</p>
+  <p class="lede muted">Curated training set - the folder you hand-clean after Sort, then
+     point Train or Prepare here.</p>
+
+  <div id="paths"></div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="saveSettings()">Save settings</button>
+  </div>
+  <div id="settings-status" class="status-line" aria-live="polite"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const PATH_KEYS = [
+  ["raw", "Raw images (RawData)"],
+  ["thinned", "Thinned images (ThinnedData)"],
+  ["sorted", "Sorted images (SortedData)"],
+  ["data", "Curated training set (CuratedData)"],
+  ["prepared", "Prepared dataset (PreparedData)"],
+  ["runs", "Training runs (TrainerRuns)"],
+];
+
+function pathInputId(key) { return "path_" + key; }
+
+async function loadSettings() {
+  const status = document.getElementById("settings-status");
+  try {
+    const r = await fetch("/api/settings");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const s = await r.json();
+    document.getElementById("workspace_root").value = s.workspace_root || "";
+    const container = document.getElementById("paths");
+    container.innerHTML = "";
+    for (const [key, label] of PATH_KEYS) {
+      const row = document.createElement("div");
+      row.className = "field";
+      const override = (s.paths && s.paths[key]) || "";
+      const resolved = (s.resolved && s.resolved[key]) || "";
+      row.innerHTML =
+        '<span>' + label + '</span>' +
+        '<input id="' + pathInputId(key) + '" type="text">' +
+        '<div class="actions">' +
+        '<button class="btn btn-secondary" data-key="' + key + '">Browse...</button>' +
+        '<span class="muted">resolves to: <code id="resolved_' + key + '"></code></span>' +
+        '</div>';
+      container.appendChild(row);
+      document.getElementById(pathInputId(key)).value = override;
+      document.getElementById("resolved_" + key).textContent = resolved;
+      row.querySelector("button").onclick = (e) =>
+        pickInto(pathInputId(e.target.getAttribute("data-key")));
+    }
+  } catch (e) {
+    if (status) status.textContent = "Error: could not load settings (" + e.message + ").";
+  }
+}
+
+async function pickFolder() {
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.pick_folder) {
+    return await window.pywebview.api.pick_folder();
+  }
+  return null; // plain browser / Docker: the user types the path
+}
+
+async function pickWorkspace() {
+  const picked = await pickFolder();
+  if (picked) document.getElementById("workspace_root").value = picked;
+}
+
+async function pickInto(inputId) {
+  const picked = await pickFolder();
+  if (picked) document.getElementById(inputId).value = picked;
+}
+
+async function saveSettings() {
+  const status = document.getElementById("settings-status");
+  const btn = (typeof event !== 'undefined' && event && event.target) || null;
+  let prevLabel, prevDisabled;
+  if (btn) { prevLabel = btn.textContent; prevDisabled = btn.disabled; btn.disabled = true; btn.textContent = "Saving..."; }
+  try {
+    const paths = {};
+    for (const [key] of PATH_KEYS) {
+      const v = document.getElementById(pathInputId(key)).value.trim();
+      if (v) paths[key] = v;
+    }
+    const body = {
+      workspace_root: document.getElementById("workspace_root").value.trim(),
+      paths: paths,
+    };
+    status.textContent = "Saving...";
+    const r = await fetch("/api/settings", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) { status.textContent = "Error: save failed (HTTP " + r.status + ")."; return; }
+    const s = await r.json();
+    document.getElementById("workspace_root").value = s.workspace_root || "";
+    for (const [key] of PATH_KEYS) {
+      document.getElementById("resolved_" + key).textContent =
+        (s.resolved && s.resolved[key]) || "";
+    }
+    status.textContent = "Saved. Folders created.";
+  } catch (e) {
+    status.textContent = "Error: save failed (" + e.message + ").";
+  } finally {
+    if (btn) { btn.textContent = prevLabel; btn.disabled = prevDisabled; }
+  }
+}
+
+loadSettings();
+</script>
+{% endblock %}

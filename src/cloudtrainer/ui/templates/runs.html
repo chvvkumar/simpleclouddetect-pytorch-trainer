@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <h2>Runs</h2>
+  <p class="lede">Completed and in-progress training runs. Select a run to open its
+     results, download the model, or test it.</p>
+  <div id="runs-list"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>loadRuns();</script>{% endblock %}

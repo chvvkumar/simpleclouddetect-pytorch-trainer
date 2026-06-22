@@ -1,0 +1,124 @@
+name: windows-release
+
+# Builds the native Windows installer for CloudDetectTrainer.
+# - On a pushed tag matching v* the installer is uploaded to the GitHub Release.
+# - On manual dispatch the installer is uploaded as a workflow artifact.
+#
+# Stream ownership note: this workflow consumes outputs produced by other streams
+#   windows/launcher.spec  -> dist/CloudDetectTrainer/  (PyInstaller one-dir)
+#   installer/CloudDetectTrainer.iss  (Inno Setup script, Stream D)
+# Step order below produces every input path before it is consumed.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # required for softprops/action-gh-release to attach assets
+
+env:
+  # Pinned uv release. Bump deliberately; do not float to "latest".
+  UV_VERSION: "0.11.21"
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      # Download the pinned uv.exe into windows/ so launcher.spec can bundle it
+      # next to the frozen launcher (PyInstaller datas). Must run BEFORE pyinstaller.
+      - name: Download pinned uv.exe into windows/
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/astral-sh/uv/releases/download/${env:UV_VERSION}/uv-x86_64-pc-windows-msvc.zip"
+          Write-Host "Downloading uv $env:UV_VERSION from $url"
+          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\uv.zip"
+          Expand-Archive -Path "$env:RUNNER_TEMP\uv.zip" -DestinationPath "$env:RUNNER_TEMP\uv" -Force
+          New-Item -ItemType Directory -Force -Path "windows" | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\uv\uv.exe" "windows\uv.exe" -Force
+          if (-not (Test-Path "windows\uv.exe")) { throw "uv.exe was not placed in windows\" }
+
+      # Build the launcher. Produces dist/CloudDetectTrainer/ (one-dir output)
+      # containing CloudDetectTrainer.exe and the _internal payload.
+      - name: Build launcher with PyInstaller
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          pyinstaller windows/launcher.spec --noconfirm
+          if (-not (Test-Path "dist\CloudDetectTrainer\CloudDetectTrainer.exe")) {
+            throw "Expected dist\CloudDetectTrainer\CloudDetectTrainer.exe not found"
+          }
+
+      # Download the WebView2 Evergreen bootstrapper into installer/ so the .iss
+      # [Files] entry can pick it up. This permalink always serves the current
+      # bootstrapper; it is a no-op at runtime when WebView2 is already installed.
+      - name: Download WebView2 bootstrapper into installer/
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+          Invoke-WebRequest -Uri $url -OutFile "installer\MicrosoftEdgeWebview2Setup.exe"
+          if (-not (Test-Path "installer\MicrosoftEdgeWebview2Setup.exe")) {
+            throw "WebView2 bootstrapper download failed"
+          }
+
+      # Resolve the version string passed to ISCC: tag without leading "v" on tag
+      # builds, otherwise a dev placeholder for workflow_dispatch.
+      - name: Determine version
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $v = $env:GITHUB_REF -replace '^refs/tags/v', ''
+          } else {
+            $v = "0.0.0-dev"
+          }
+          Write-Host "version=$v"
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      # Compile the installer. windows-latest ships Inno Setup 6 (ISCC). Try PATH
+      # first, then the default install location.
+      - name: Compile installer with Inno Setup
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            throw "ISCC.exe not found on PATH or at the default Inno Setup 6 location"
+          }
+          Write-Host "Using ISCC at: $iscc"
+          & $iscc "/DMyAppVersion=${{ steps.ver.outputs.version }}" "installer\CloudDetectTrainer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          $out = "dist-installer\CloudDetectTrainer-Setup-${{ steps.ver.outputs.version }}.exe"
+          if (-not (Test-Path $out)) { throw "Installer not found at $out" }
+
+      # Always upload as an artifact so workflow_dispatch runs are downloadable.
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudDetectTrainer-Setup-${{ steps.ver.outputs.version }}
+          path: dist-installer/CloudDetectTrainer-Setup-${{ steps.ver.outputs.version }}.exe
+          if-no-files-found: error
+
+      # Attach to the GitHub Release only on tag pushes.
+      - name: Upload installer to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-installer/CloudDetectTrainer-Setup-${{ steps.ver.outputs.version }}.exe

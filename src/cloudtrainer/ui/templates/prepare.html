@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <div class="stage-header">Step 3 of 4 . Prepare data (resize once)</div>
+  <p class="lede">Write a 300x300 copy of a folder-per-class dataset to disk. Training on
+     the prepared folder makes the first epoch fast because images no longer need to be
+     decoded at full resolution. The source folder is not modified.</p>
+
+  <div class="field">
+    <span>Source folder (full-size dataset)</span>
+    <input id="prep_source" value="{{ default_source }}">
+  </div>
+  <div class="field">
+    <span>Output folder (training-ready)</span>
+    <input id="prep_out" value="{{ default_out }}">
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="startPrepare()">Prepare</button>
+    <button id="stop-prep" class="btn btn-danger stop-btn hidden" onclick="stopPrepare()">Stop</button>
+  </div>
+
+  <div id="prep-progress" class="result-box" aria-live="polite"></div>
+  <div id="prep-counts"></div>
+  <div id="prep-done" aria-live="polite"></div>
+</section>
+{% endblock %}

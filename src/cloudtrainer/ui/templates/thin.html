@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <div class="stage-header">Step 1 of 4 . Thin frames (remove near-duplicate captures)</div>
+  <p class="lede">All-sky frames captured seconds apart are near-identical, so the raw
+     set is mostly redundant. This step keeps a diverse subset: within each capture
+     day it keeps a frame only when enough time has passed since the last kept frame
+     and the image has visibly changed. Run this first; then point Sort at the output.
+     The source folder is not modified.</p>
+
+  <div class="field">
+    <span>Source folder (raw)</span>
+    <input id="thin_source" value="{{ default_source }}">
+  </div>
+  <div class="field">
+    <span>Output folder (thinned)</span>
+    <input id="thin_out" value="{{ default_out }}">
+  </div>
+  <div class="field">
+    <span>Min seconds between kept frames</span>
+    <input id="thin_interval" class="num" type="number" min="0" step="10" value="120">
+    <span class="muted">Never keep two frames closer together in time than this.</span>
+  </div>
+  <div class="field">
+    <span>Duplicate sensitivity (0 = off, higher = keep more)</span>
+    <input id="thin_hash" class="num" type="number" min="0" max="32" step="1" value="6">
+    <span class="muted">How different a new frame must look from the last kept one
+      before it is kept. Lower is stricter (drops more near-duplicate captures);
+      0 disables duplicate detection and thins by time only.</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="startThin()">Thin frames</button>
+    <button id="stop-thin" class="btn btn-danger stop-btn hidden" onclick="stopThin()">Stop</button>
+  </div>
+
+  <div id="thin-progress" class="result-box" aria-live="polite"></div>
+  <div id="thin-counts"></div>
+  <div id="thin-done" aria-live="polite"></div>
+</section>
+{% endblock %}

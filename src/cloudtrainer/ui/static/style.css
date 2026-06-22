@@ -1,0 +1,624 @@
+/* ============================================================================
+   Cloud Detect Trainer — design system
+   Modernized dark palette: deeper base, layered surfaces with elevation,
+   evolved azure/indigo accent, semantic colors with -bg variants.
+   Token names + class names are a binding contract with the template/JS agents.
+   ============================================================================ */
+
+:root {
+  /* ---- Surfaces & elevation ---- */
+  --bg: #16171a;
+  --surface: #1d1f23;
+  --surface-2: #25282d;
+  --surface-3: #2e3238;
+  --border: #3a3e45;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.32);
+
+  /* ---- Text ---- */
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --text-dim: #71767c;
+
+  /* ---- Accent (evolved azure/indigo) ---- */
+  --accent: #5b8def;
+  --accent-strong: #3f6fe0;
+  --accent-hover: #6f9bf3;
+  --on-accent: #ffffff;
+
+  /* ---- Semantic colors + -bg variants ---- */
+  --success: #45c98a;
+  --success-bg: #15291f;
+  --info: #6fb0ee;
+  --info-bg: #142233;
+  --warn: #e6b65c;
+  --warn-bg: #2a2310;
+  --danger: #e5736b;
+  --danger-hover: #ef847c;
+  --danger-bg: #2a1413;
+
+  /* ---- Spacing scale ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+
+  /* ---- Radius ---- */
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  /* ---- Type scale ---- */
+  --fs-title: 1.6rem;
+  --fs-h2: 1.2rem;
+  --fs-h3: 1rem;
+  --fs-body: 0.95rem;
+  --fs-caption: 0.8rem;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: dark; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+/* ============================================================================
+   Header / app shell
+   ============================================================================ */
+
+header,
+.app-header {
+  background: var(--surface);
+  color: var(--text);
+  padding: var(--space-3) var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+header h1,
+.app-header h1 {
+  font-size: var(--fs-h2);
+  font-weight: 650;
+  margin: 0;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* Pipeline stepper */
+header nav,
+.stepper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--fs-caption);
+}
+header nav a,
+.stepper a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  border-bottom: 2px solid transparent;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+header nav a:hover,
+.stepper a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.stepper .active,
+.stepper a.active,
+.stepper [aria-current="page"] {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--surface-2);
+  border-bottom-color: var(--accent);
+}
+/* Curate: manual, non-clickable checkpoint */
+.stepper .manual {
+  color: var(--text-dim);
+  cursor: default;
+  padding: var(--space-1) var(--space-2);
+  font-style: italic;
+}
+.stepper .sep {
+  color: var(--text-dim);
+  padding: 0 var(--space-1);
+  user-select: none;
+}
+
+/* Settings utility link, muted, far right */
+.nav-util {
+  color: var(--muted);
+  text-decoration: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--fs-caption);
+}
+.nav-util:hover { color: var(--text); background: var(--surface-2); }
+
+#device-badge {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}
+/* When a utility link sits next to the badge, only the badge pushes right. */
+.nav-util + #device-badge,
+#device-badge + .nav-util { margin-left: 0; }
+
+main {
+  padding: var(--space-5);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ============================================================================
+   Page wrappers & headings
+   ============================================================================ */
+
+/* Single-column stage/form pages */
+.form-page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+section {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+h1 { font-size: var(--fs-title); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h1, h2, h3 {
+  color: var(--text);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.stage-header {
+  margin-bottom: var(--space-3);
+}
+.stage-header h2 { margin: 0; }
+
+/* Muted intro paragraph, capped for readability */
+.lede {
+  color: var(--muted);
+  max-width: 62ch;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+p, label, td, th, summary { color: var(--text); }
+.muted { color: var(--muted); font-size: var(--fs-caption); }
+.text-dim { color: var(--text-dim); }
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+
+code {
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.9em;
+}
+
+/* ============================================================================
+   Two-column training layout (preserved names; responsive collapse)
+   ============================================================================ */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 460px) 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+.col { min-width: 0; }
+.col-left { min-width: 0; }
+.col-right { position: sticky; top: var(--space-5); min-width: 0; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .col-right { position: static; }
+}
+
+/* ============================================================================
+   Buttons
+   ============================================================================ */
+
+.btn,
+button {
+  display: inline-block;
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: 1.2;
+  border: 1px solid transparent;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+button:hover,
+.btn:hover { background: var(--surface-3); }
+button:disabled,
+.btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Primary: the single solid accent CTA per page */
+.btn-primary {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Secondary: outline / ghost (Scan, Refresh, Browse, Download) */
+.btn-secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+
+/* Danger / destructive (shares --danger with the danger banner) */
+.btn-danger,
+button.stop-btn {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn-danger:hover,
+button.stop-btn:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-accent);
+}
+.btn-danger:disabled,
+button.stop-btn:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+/* Existing stop buttons are compact */
+button.stop-btn { font-size: 0.85em; padding: var(--space-1) var(--space-3); }
+
+.btn-block { display: block; width: 100%; }
+a.btn-block { width: 100%; }
+
+/* ============================================================================
+   Forms
+   ============================================================================ */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  max-width: 100%;
+}
+.field > span { color: var(--text); font-weight: 500; }
+.field .muted { font-weight: 400; }
+
+label { color: var(--text); }
+
+input,
+select,
+textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: var(--space-2) var(--space-2);
+  font: inherit;
+  font-size: var(--fs-body);
+  max-width: 100%;
+}
+input::placeholder { color: var(--text-dim); }
+input:hover,
+select:hover { border-color: var(--muted); }
+
+/* CSS controls width; HTML size attributes are no longer relied upon. */
+input[type="text"],
+input:not([type]),
+input[type="url"],
+input[type="number"],
+select {
+  width: 100%;
+  max-width: 32rem;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  max-width: none;
+  margin-right: var(--space-1);
+}
+input[type="file"] { width: 100%; max-width: 32rem; }
+
+/* Short numeric input */
+.num { width: 8rem; max-width: 8rem; }
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+legend { padding: 0 var(--space-2); color: var(--text); font-weight: 600; }
+
+details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  background: var(--surface-2);
+}
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+details[open] summary { margin-bottom: var(--space-3); }
+
+/* Action row: primary + secondary/stop */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+/* ============================================================================
+   Tables
+   ============================================================================ */
+
+table { border-collapse: collapse; margin: var(--space-2) 0; }
+th, td {
+  border: 1px solid var(--border);
+  padding: var(--space-1) var(--space-3);
+  text-align: left;
+}
+th { background: var(--surface-2); font-weight: 600; }
+/* Right-aligned tabular numerals for metric columns */
+td.num-cell, th.num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Feedback / output zones
+   ============================================================================ */
+
+.result-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+}
+.result-box:empty { display: none; }
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+
+/* Prediction probability rows */
+.prob-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-1) 0;
+}
+.prob-row .prob-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.warn { color: var(--warn); }
+
+/* ============================================================================
+   Charts & progress (preserved names, retokenized)
+   ============================================================================ */
+
+canvas {
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 6px;
+}
+.chart-wrap { position: relative; height: 320px; margin-top: var(--space-2); }
+.chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+.bar {
+  background: var(--accent);
+  height: 14px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.epoch-progress {
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.progress-track {
+  background: var(--surface-3);
+  border-radius: 3px;
+  height: 8px;
+  margin-top: var(--space-1);
+  overflow: hidden;
+}
+.progress-track .bar {
+  display: block;
+  height: 8px;
+  border-radius: 0;
+  transition: width 0.3s linear;
+}
+
+/* ============================================================================
+   Metric cards (preserved names, retokenized)
+   ============================================================================ */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.metric {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+}
+.metric .k {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.metric .v {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Banners (preserved names, retokenized to semantic palette)
+   ============================================================================ */
+
+.banner {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid;
+  border-radius: var(--radius);
+  margin: var(--space-2) 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.banner.ok {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+}
+.banner.info {
+  border-color: var(--info);
+  background: var(--info-bg);
+  color: var(--info);
+}
+.banner.warn-level {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.banner.danger {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* ============================================================================
+   Overview & runs list
+   ============================================================================ */
+
+.pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+.pipeline-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: var(--shadow);
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+a.pipeline-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+  color: var(--text);
+}
+.pipeline-card h3 { margin: 0 0 var(--space-1); }
+.pipeline-card p { margin: 0; color: var(--muted); font-size: var(--fs-caption); }
+/* Manual checkpoint card (Curate) reads as non-primary */
+.pipeline-card.manual {
+  border-style: dashed;
+  cursor: default;
+}
+
+.runs-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.run-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+}
+a.run-row:hover { border-color: var(--accent); color: var(--text); }
+.run-row .run-id { font-weight: 600; }
+.run-row .run-meta { color: var(--muted); font-size: var(--fs-caption); }
+
+/* ============================================================================
+   Utilities & accessibility
+   ============================================================================ */
+
+.hidden { display: none; }
+
+a:focus-visible,
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+.stepper a:focus-visible,
+.nav-util:focus-visible,
+.pipeline-card:focus-visible,
+.run-row:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

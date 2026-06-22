@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stage-header">Step 4 of 4 . Train</div>
+<div class="layout">
+  <div class="col col-left">
+    <section id="step-data">
+      <h2>1. Data</h2>
+      <p class="lede">Point to a folder that contains one subfolder per class.</p>
+      <div class="field">
+        <span>Data folder (one subfolder per class)</span>
+        <input id="data_dir" type="text" value="{{ default_data_dir }}">
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="scan()">Scan</button>
+      </div>
+      <div id="scan-result" class="result-box"></div>
+    </section>
+
+    <section id="step-goal" style="display:none">
+      <h2>2. Goal</h2>
+      <fieldset>
+        <legend>Pick a goal</legend>
+        <div class="field">
+          <label><input type="radio" name="preset" value="fast"> Fast</label>
+          <span class="muted">Fast = quickest, lower accuracy, good for a first check.</span>
+        </div>
+        <div class="field">
+          <label><input type="radio" name="preset" value="balanced"> Balanced</label>
+          <span class="muted">Balanced = reasonable accuracy and time.</span>
+        </div>
+        <div class="field">
+          <label><input type="radio" name="preset" value="best" checked> Best</label>
+          <span class="muted">Best = highest accuracy, slowest.</span>
+        </div>
+      </fieldset>
+
+      <details>
+        <summary>Advanced settings</summary>
+        <div class="field">
+          <span>Epochs</span>
+          <input id="adv_epochs" type="number" class="num">
+        </div>
+        <div class="field">
+          <span>Batch size</span>
+          <input id="adv_batch" type="number" class="num">
+        </div>
+        <div class="field">
+          <span>Learning rate</span>
+          <input id="adv_lr" type="number" step="0.0001" class="num">
+        </div>
+        <div class="field">
+          <span>Model type (advanced)</span>
+          <select id="adv_arch">
+            <option value="" selected>Use goal default</option>
+            <option value="mobilenet_v3_large">Smaller &amp; faster (mobilenet_v3_large)</option>
+            <option value="resnet18">More accurate (resnet18)</option>
+          </select>
+        </div>
+        <div class="field">
+          <span>Data loader workers</span>
+          <input id="adv_workers" type="number" min="0" value="0" class="num"
+                 title="Leave at 0 (recommended). Only raise for datasets too large to fit in memory; higher values can stall training inside the server.">
+        </div>
+        <div class="field">
+          <label title="Weight the loss inversely to class frequency so rare classes are not ignored">
+            <input id="adv_class_weighted" type="checkbox" checked> Class weighting (balance rare classes)
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <section id="step-train-action" class="hidden">
+      <h2>3. Train</h2>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="startTraining()">Train</button>
+        <button id="stop-train" class="btn btn-danger stop-btn hidden" onclick="stopTraining()">Stop</button>
+      </div>
+      <div id="train-error" role="alert"></div>
+    </section>
+  </div>
+
+  <div class="col col-right">
+    <section id="step-train-placeholder">
+      <h2>Training</h2>
+      <p class="lede muted">Live loss curves, overfitting warnings, and system metrics
+         appear here once a run starts.</p>
+    </section>
+
+    <section id="step-train" class="hidden">
+      <h2>Training</h2>
+      <div id="progress-text" aria-live="polite"></div>
+      <div id="warnings" aria-live="polite"></div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div id="metrics-grid" class="metrics"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

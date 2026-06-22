@@ -1,0 +1,39 @@
+[project]
+name = "cloudtrainer"
+version = "0.1.0"
+description = "Teachable-Machine-style trainer for the simpleCloudDetect ONNX model"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "pillow>=10.0",
+    "numpy>=1.26",
+    "onnx>=1.16",
+    "onnxruntime>=1.18",
+    "pydantic>=2.7",
+    "httpx>=0.27",
+    "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+desktop = ["pywebview>=5.0"]
+
+[project.scripts]
+cloudtrainer-desktop = "cloudtrainer.desktop:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"cloudtrainer.ui" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+asyncio_mode = "auto"

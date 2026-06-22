@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="form-page">
+  <p class="lede">Cloud Detect Trainer turns raw all-sky captures into an image
+     classification model. Work the stages in order: thin near-duplicate frames,
+     sort them into class folders with an existing model, curate the result by hand,
+     prepare the dataset, then train. If your images are already sorted into one
+     subfolder per class, go straight to Train.</p>
+
+  <div class="pipeline-grid">
+    <a class="pipeline-card" href="/thin">
+      <h3>1 Thin</h3>
+      <p>Remove near-duplicate captures so the dataset is diverse, not redundant.</p>
+    </a>
+    <a class="pipeline-card" href="/sort">
+      <h3>2 Sort</h3>
+      <p>Use a trained model to classify images into one folder per class.</p>
+    </a>
+    <div class="pipeline-card manual" title="Manually review and clean the sorted images on disk, then continue to Prepare">
+      <h3>Curate (manual)</h3>
+      <p>Review the sorted images on disk and fix misplaced files before continuing.</p>
+    </div>
+    <a class="pipeline-card" href="/prepare">
+      <h3>3 Prepare</h3>
+      <p>Resize and lay out the curated images into the training dataset.</p>
+    </a>
+    <a class="pipeline-card" href="/train">
+      <h3>4 Train</h3>
+      <p>Point Train at a data folder, then train and export an ONNX model while
+         watching live accuracy and loss.</p>
+    </a>
+  </div>
+
+  <h2>Recent runs</h2>
+  <div id="recent-runs"></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>loadRecentRuns();</script>{% endblock %}

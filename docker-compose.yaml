@@ -1,0 +1,38 @@
+services:
+  trainer:
+    build: .
+    ports:
+      - "8000:8000"
+    # DataLoader workers use shared memory; the 64MB default crashes them.
+    shm_size: "4gb"
+    # Volume map  ->  host folder : container path : purpose
+    # Drive placement: F: = SATA SSD (write-once/sequential), G: = NVMe SSD (per-epoch random reads)
+    #   /raw       F:\simpleclouddetect\RawData      raw unsorted images (Thin input, read-only)
+    #   /thinned   F:\simpleclouddetect\ThinnedData  deduped/temporally-thinned subset (Thin output, Sort input)
+    #   /sorted    F:\simpleclouddetect\SortedData   where Sort writes model-classified images (curation staging)
+    #   /data      G:\trainingdata\CuratedData       curated training set (Train input, read-only)
+    #   /prepared  G:\trainingdata\PreparedData      resized, training-ready copy (Prepare output)
+    #   /runs      F:\simpleclouddetect\TrainerRuns  trained models / run artifacts
+    volumes:
+      - F:/simpleclouddetect/RawData:/raw:ro
+      - F:/simpleclouddetect/ThinnedData:/thinned
+      - F:/simpleclouddetect/SortedData:/sorted
+      - G:/trainingdata/CuratedData:/data:ro
+      - G:/trainingdata/PreparedData:/prepared
+      - F:/simpleclouddetect/TrainerRuns:/runs
+    environment:
+      - RAW_DIR=/raw
+      - THINNED_DIR=/thinned
+      - SORTED_DIR=/sorted
+      - DATA_DIR=/data
+      - PREPARED_DIR=/prepared
+      - RUNS_DIR=/runs
+    # GPU enabled. Requires the NVIDIA Container Toolkit on the host.
+    # Comment out this deploy block to train on CPU instead.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
